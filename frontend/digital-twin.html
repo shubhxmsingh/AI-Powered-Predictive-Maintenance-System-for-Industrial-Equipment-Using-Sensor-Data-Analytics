@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Twin - Industry 4.0 Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/industry40.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-cube"></i>
+                <h1>Digital Twin Visualization</h1>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-label">System Status</span>
+                    <span class="stat-value">
+                        <i class="fas fa-circle status-online"></i> Online
+                    </span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Last Update</span>
+                    <span class="stat-value" id="lastUpdate">--:--:--</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-main">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-dashboard"></i>
+                    <span>Overview</span>
+                </a>
+                <a href="digital-twin.html" class="nav-item active">
+                    <i class="fas fa-cube"></i>
+                    <span>Digital Twin</span>
+                </a>
+                <a href="risk-heatmap.html" class="nav-item">
+                    <i class="fas fa-fire"></i>
+                    <span>Risk Heatmap</span>
+                </a>
+                <a href="cost-dashboard.html" class="nav-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>Cost Analysis</span>
+                </a>
+                <a href="index.html#equipment" class="nav-item">
+                    <i class="fas fa-cogs"></i>
+                    <span>Equipment</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Content Area -->
+        <section class="dashboard-content">
+            <!-- Plant Overview -->
+            <div class="section-header">
+                <h2><i class="fas fa-industry"></i> Plant-Wide Digital Twin Overview</h2>
+                <button id="refreshTwinBtn" class="btn btn-primary">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+
+            <!-- Overview KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon info">
+                        <i class="fas fa-cubes"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>Total Equipment</h3>
+                        <p class="kpi-value" id="totalEquipmentCount">0</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon success">
+                        <i class="fas fa-heart-pulse"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>Avg Health Index</h3>
+                        <p class="kpi-value" id="avgHealthIndex">0</p>
+                        <div id="plantHealthIndicator" class="health-indicator"></div>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon critical">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>Critical Units</h3>
+                        <p class="kpi-value" id="criticalUnits">0</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon warning">
+                        <i class="fas fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>Warning Units</h3>
+                        <p class="kpi-value" id="warningUnits">0</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon success">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>Running Units</h3>
+                        <p class="kpi-value" id="runningUnits">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plant Health Chart -->
+            <div class="chart-container">
+                <h3>Plant Health Distribution</h3>
+                <canvas id="plantHealthChart" height="80"></canvas>
+            </div>
+
+            <!-- Digital Twins List -->
+            <div class="twins-section">
+                <h3><i class="fas fa-list"></i> Digital Twins</h3>
+                <div id="twinsList" class="twins-grid">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Equipment Details Section -->
+            <div class="equipment-twin-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-cube"></i> Equipment Digital Twin</h3>
+                    <select class="twin-equipment-select">
+                        <option value="">Select Equipment...</option>
+                        <option value="EQUIP-001">EQUIP-001</option>
+                        <option value="EQUIP-002">EQUIP-002</option>
+                        <option value="EQUIP-003">EQUIP-003</option>
+                        <option value="EQUIP-004">EQUIP-004</option>
+                    </select>
+                </div>
+
+                <div class="twin-content-grid">
+                    <!-- Twin Details -->
+                    <div class="twin-panel">
+                        <div id="twinDetails" class="twin-details-container">
+                            <div class="placeholder-text">
+                                <i class="fas fa-cube"></i>
+                                <p>Select equipment to view digital twin</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2D Visualization -->
+                    <div class="twin-panel">
+                        <h4><i class="fas fa-project-diagram"></i> 2D Visualization</h4>
+                        <canvas id="twinCanvas2D" class="twin-canvas"></canvas>
+                    </div>
+
+                    <!-- Sensor State -->
+                    <div class="twin-panel full-width">
+                        <h4><i class="fas fa-microchip"></i> Real-Time Sensor State</h4>
+                        <div id="sensorStateViz" class="sensor-state-container">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Simulation Controls -->
+                    <div class="twin-panel full-width">
+                        <h4><i class="fas fa-forward"></i> Future State Simulation</h4>
+                        <div class="simulation-controls">
+                            <div class="control-group">
+                                <label for="simulationHours">Simulation Horizon (hours):</label>
+                                <input type="number" id="simulationHours" value="24" min="1" max="168" step="1">
+                            </div>
+                            <button id="simulateFutureBtn" class="btn btn-primary">
+                                <i class="fas fa-play"></i> Run Simulation
+                            </button>
+                        </div>
+                        <div id="simulationResults" class="simulation-results" style="display:none;">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/industry40-api.js"></script>
+    <script src="js/digital-twin.js"></script>
+    <script>
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            const api = new Industry40API('http://localhost:5000');
+            window.digitalTwin = new DigitalTwinVisualization(api);
+            digitalTwin.init();
+            
+            // Update timestamp
+            setInterval(() => {
+                document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

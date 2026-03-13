@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cost Analysis - Industry 4.0 Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/industry40.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-dollar-sign"></i>
+                <h1>Maintenance Cost Analysis</h1>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-label">ROI Status</span>
+                    <span class="stat-value" id="roiStatus">Calculating...</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Optimal Strategy</span>
+                    <span class="stat-value" id="headerOptimalStrategy">-</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-main">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-dashboard"></i>
+                    <span>Overview</span>
+                </a>
+                <a href="digital-twin.html" class="nav-item">
+                    <i class="fas fa-cube"></i>
+                    <span>Digital Twin</span>
+                </a>
+                <a href="risk-heatmap.html" class="nav-item">
+                    <i class="fas fa-fire"></i>
+                    <span>Risk Heatmap</span>
+                </a>
+                <a href="cost-dashboard.html" class="nav-item active">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>Cost Analysis</span>
+                </a>
+                <a href="index.html#equipment" class="nav-item">
+                    <i class="fas fa-cogs"></i>
+                    <span>Equipment</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Content Area -->
+        <section class="dashboard-content">
+            <!-- Section Header -->
+            <div class="section-header">
+                <h2><i class="fas fa-chart-line"></i> Financial Impact Analysis</h2>
+                <div class="header-controls">
+                    <select id="costEquipmentSelect" class="equipment-selector">
+                        <option value="EQUIP-001">EQUIP-001</option>
+                        <option value="EQUIP-002">EQUIP-002</option>
+                        <option value="EQUIP-003">EQUIP-003</option>
+                        <option value="EQUIP-004">EQUIP-004</option>
+                    </select>
+                    <button id="refreshCostBtn" class="btn btn-primary">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Financial KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon critical">
+                        <i class="fas fa-hand-holding-dollar"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>Total Potential Cost</h3>
+                        <p class="kpi-value">$<span id="totalPotentialCost">0</span></p>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon info">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>Recommended Cost</h3>
+                        <p class="kpi-value">$<span id="recommendedActionCost">0</span></p>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon success">
+                        <i class="fas fa-percent"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>Cost Savings</h3>
+                        <p class="kpi-value"><span id="costSavingsPercent">0</span>%</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon warning">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>Optimal Strategy</h3>
+                        <p class="kpi-value-text" id="optimalStrategy">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROI Indicator -->
+            <div id="roiIndicator" class="roi-indicator">
+                <div class="roi-content">
+                    <i class="fas fa-chart-line"></i>
+                    <span class="roi-text">Return on Investment: <span id="roiValue">-</span></span>
+                </div>
+            </div>
+
+            <!-- Cost Comparison Section -->
+            <div class="cost-comparison-section">
+                <h3><i class="fas fa-balance-scale"></i> Maintenance Strategy Comparison</h3>
+                
+                <!-- Strategy Cards -->
+                <div id="costComparisonCards" class="strategy-cards-grid">
+                    <!-- Populated by JavaScript -->
+                </div>
+
+                <!-- Comparison Chart -->
+                <div class="chart-container">
+                    <canvas id="costComparisonChart" height="100"></canvas>
+                </div>
+            </div>
+
+            <!-- AI Recommendation -->
+            <div id="costRecommendation" class="recommendation-section">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <!-- Downtime Cost Calculator -->
+            <div class="downtime-calculator-section">
+                <h3><i class="fas fa-calculator"></i> Downtime Cost Calculator</h3>
+                
+                <div class="calculator-inputs">
+                    <div class="input-group">
+                        <label for="downtimeHours">
+                            <i class="fas fa-clock"></i> Downtime Duration (hours)
+                        </label>
+                        <input type="number" id="downtimeHours" min="1" max="720" value="8" class="form-input">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="downtimeSeverity">
+                            <i class="fas fa-exclamation-triangle"></i> Severity Level
+                        </label>
+                        <select id="downtimeSeverity" class="form-input">
+                            <option value="planned">Planned Maintenance (1.0x)</option>
+                            <option value="unplanned" selected>Unplanned Failure (2.0x)</option>
+                            <option value="emergency">Emergency Shutdown (3.0x)</option>
+                            <option value="catastrophic">Catastrophic Failure (5.0x)</option>
+                        </select>
+                    </div>
+
+                    <button id="calculateDowntimeBtn" class="btn btn-primary">
+                        <i class="fas fa-calculator"></i> Calculate Cost
+                    </button>
+                </div>
+
+                <!-- Downtime Results -->
+                <div id="downtimeResults" class="downtime-results" style="display:none;">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Cost Breakdown Section -->
+            <div class="cost-breakdown-section">
+                <h3><i class="fas fa-file-invoice-dollar"></i> Cost Impact Details</h3>
+                <div id="costBreakdown" class="cost-breakdown-grid">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/industry40-api.js"></script>
+    <script src="js/cost-dashboard.js"></script>
+    <script>
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            const api = new Industry40API('http://localhost:5000');
+            window.costDashboard = new CostDashboard(api);
+            costDashboard.init();
+        });
+    </script>
+</body>
+</html>

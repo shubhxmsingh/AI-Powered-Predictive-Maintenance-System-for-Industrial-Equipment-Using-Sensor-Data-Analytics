@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Heatmap - Industry 4.0 Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/industry40.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-fire"></i>
+                <h1>Plant-Wide Risk Heatmap</h1>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Plant Risk Level</span>
+                    <span class="stat-value" id="plantRiskLevel">Loading...</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Risk Score</span>
+                    <span class="stat-value"><span id="plantRiskScore">0</span>%</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-main">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-dashboard"></i>
+                    <span>Overview</span>
+                </a>
+                <a href="digital-twin.html" class="nav-item">
+                    <i class="fas fa-cube"></i>
+                    <span>Digital Twin</span>
+                </a>
+                <a href="risk-heatmap.html" class="nav-item active">
+                    <i class="fas fa-fire"></i>
+                    <span>Risk Heatmap</span>
+                </a>
+                <a href="cost-dashboard.html" class="nav-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>Cost Analysis</span>
+                </a>
+                <a href="index.html#equipment" class="nav-item">
+                    <i class="fas fa-cogs"></i>
+                    <span>Equipment</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Content Area -->
+        <section class="dashboard-content">
+            <!-- Section Header -->
+            <div class="section-header">
+                <h2><i class="fas fa-map"></i> Spatial Risk Visualization</h2>
+                <div class="header-controls">
+                    <button id="refreshHeatmapBtn" class="btn btn-primary">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Risk Summary KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon info">
+                        <i class="fas fa-sitemap"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>Total Zones</h3>
+                        <p class="kpi-value" id="totalZones">0</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon critical">
+                        <i class="fas fa-circle-exclamation"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>Critical Zones</h3>
+                        <p class="kpi-value" id="criticalZones">0</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon warning">
+                        <i class="fas fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>High Risk</h3>
+                        <p class="kpi-value" id="highRiskZones">0</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon medium">
+                        <i class="fas fa-exclamation"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>Medium Risk</h3>
+                        <p class="kpi-value" id="mediumRiskZones">0</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>Low Risk</h3>
+                        <p class="kpi-value" id="lowRiskZones">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hotspots Alert -->
+            <div id="hotspotsAlert" class="hotspots-section">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <!-- View Toggle -->
+            <div class="view-controls">
+                <div class="view-toggle-group">
+                    <button class="heatmap-view-toggle active" data-view="grid">
+                        <i class="fas fa-th"></i> Grid View
+                    </button>
+                    <button class="heatmap-view-toggle" data-view="table">
+                        <i class="fas fa-table"></i> Table View
+                    </button>
+                </div>
+                <div class="threshold-control">
+                    <label for="riskThreshold">Hotspot Threshold:</label>
+                    <input type="range" id="riskThreshold" min="0" max="1" step="0.1" value="0.6">
+                    <span id="thresholdValue">0.6</span>
+                </div>
+            </div>
+
+            <!-- Grid View -->
+            <div id="heatmapGridView" class="heatmap-grid-view">
+                <div class="heatmap-container">
+                    <h3><i class="fas fa-map-marked-alt"></i> Plant Layout Risk Map</h3>
+                    <div class="heatmap-canvas-wrapper">
+                        <canvas id="heatmapCanvas" class="heatmap-canvas"></canvas>
+                    </div>
+                    <div class="heatmap-legend">
+                        <h4>Risk Level</h4>
+                        <div class="legend-items">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #4CAF50;"></div>
+                                <span>Low (0-30%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #FFC107;"></div>
+                                <span>Medium (30-60%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #FF9800;"></div>
+                                <span>High (60-80%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #F44336;"></div>
+                                <span>Critical (80-100%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Distribution Chart -->
+                <div class="chart-container">
+                    <canvas id="riskDistributionChart" height="80"></canvas>
+                </div>
+            </div>
+
+            <!-- Table View -->
+            <div id="heatmapTableView" class="heatmap-table-view" style="display:none;">
+                <h3><i class="fas fa-table"></i> Zone Risk Details</h3>
+                <div id="zoneDetailsTable" class="table-container">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Risk Propagation Analysis -->
+            <div id="riskPropagation" class="risk-propagation-section">
+                <!-- Populated by JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/industry40-api.js"></script>
+    <script src="js/risk-heatmap.js"></script>
+    <script>
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            const api = new Industry40API('http://localhost:5000');
+            window.riskHeatmap = new RiskHeatmapVisualization(api);
+            riskHeatmap.init();
+        });
+    </script>
+</body>
+</html>

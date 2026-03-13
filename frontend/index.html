@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Maintenance Dashboard - Industrial IoT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-industry"></i>
+                <h1>Predictive Maintenance System</h1>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-label">System Status</span>
+                    <span class="stat-value" id="systemStatus">
+                        <i class="fas fa-circle status-online"></i> Online
+                    </span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Last Update</span>
+                    <span class="stat-value" id="lastUpdate">--:--:--</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-main">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <a href="#overview" class="nav-item active">
+                    <i class="fas fa-dashboard"></i>
+                    <span>Overview</span>
+                </a>
+                <a href="digital-twin.html" class="nav-item" onclick="window.location.href='digital-twin.html'">
+                    <i class="fas fa-cube"></i>
+                    <span>Digital Twin</span>
+                </a>
+                <a href="risk-heatmap.html" class="nav-item" onclick="window.location.href='risk-heatmap.html'">
+                    <i class="fas fa-fire"></i>
+                    <span>Risk Heatmap</span>
+                </a>
+                <a href="cost-dashboard.html" class="nav-item" onclick="window.location.href='cost-dashboard.html'">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>Cost Analysis</span>
+                </a>
+                <a href="bpp-analysis.html" class="nav-item" onclick="window.location.href='bpp-analysis.html'">
+                    <i class="fas fa-flask"></i>
+                    <span>BPP Analysis</span>
+                </a>
+                <a href="#equipment" class="nav-item">
+                    <i class="fas fa-cogs"></i>
+                    <span>Equipment</span>
+                </a>
+                <a href="#analytics" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="#alerts" class="nav-item">
+                    <i class="fas fa-bell"></i>
+                    <span>Alerts</span>
+                    <span class="badge" id="alertBadge">0</span>
+                </a>
+                <a href="#maintenance" class="nav-item">
+                    <i class="fas fa-wrench"></i>
+                    <span>Maintenance</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Content Area -->
+        <section class="dashboard-content">
+            <!-- Overview Section -->
+            <div id="overview" class="content-section active">
+                <h2>System Overview</h2>
+                
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon healthy">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <h3>Healthy Equipment</h3>
+                            <p class="kpi-value" id="healthyCount">0</p>
+                            <span class="kpi-change positive">
+                                <i class="fas fa-arrow-up"></i> 5% from last week
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <h3>Warnings</h3>
+                            <p class="kpi-value" id="warningCount">0</p>
+                            <span class="kpi-change neutral">
+                                <i class="fas fa-minus"></i> No change
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon critical">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <h3>Critical</h3>
+                            <p class="kpi-value" id="criticalCount">0</p>
+                            <span class="kpi-change negative">
+                                <i class="fas fa-arrow-down"></i> 2 from yesterday
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon info">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <h3>Avg Health Score</h3>
+                            <p class="kpi-value" id="avgHealthScore">--</p>
+                            <span class="kpi-change positive">
+                                <i class="fas fa-arrow-up"></i> 3.5% improvement
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Equipment Grid -->
+                <div class="section-header">
+                    <h3>Equipment Status</h3>
+                    <button class="btn btn-primary" onclick="refreshEquipmentStatus()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                
+                <div class="equipment-grid" id="equipmentGrid">
+                    <!-- Equipment cards will be dynamically inserted here -->
+                </div>
+
+                <!-- Real-time Charts -->
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3>Temperature Trends (°C)</h3>
+                        <canvas id="tempChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Vibration Levels (mm/s)</h3>
+                        <canvas id="vibrationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Equipment Section -->
+            <div id="equipment" class="content-section">
+                <h2>Equipment Management</h2>
+                
+                <div class="equipment-details">
+                    <div class="equipment-selector">
+                        <label for="equipmentSelect">Select Equipment:</label>
+                        <select id="equipmentSelect" onchange="loadEquipmentDetails()">
+                            <option value="">-- Select Equipment --</option>
+                        </select>
+                    </div>
+
+                    <div id="equipmentDetailPanel" class="detail-panel" style="display: none;">
+                        <div class="detail-header">
+                            <h3 id="equipmentName">Equipment Details</h3>
+                            <div class="status-badge" id="equipmentStatusBadge">Healthy</div>
+                        </div>
+
+                        <div class="detail-content">
+                            <div class="detail-section">
+                                <h4>Current Readings</h4>
+                                <div class="readings-grid" id="currentReadings">
+                                    <!-- Readings will be inserted here -->
+                                </div>
+                            </div>
+
+                            <div class="detail-section">
+                                <h4>Health Metrics</h4>
+                                <div class="health-meter">
+                                    <div class="meter-label">Health Score</div>
+                                    <div class="meter-bar">
+                                        <div class="meter-fill" id="healthMeterFill" style="width: 0%"></div>
+                                    </div>
+                                    <div class="meter-value" id="healthMeterValue">0%</div>
+                                </div>
+                            </div>
+
+                            <div class="detail-section">
+                                <h4>Prediction Analysis</h4>
+                                <div id="predictionPanel" class="prediction-panel">
+                                    <!-- Prediction details will be inserted here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="analytics" class="content-section">
+                <h2>Advanced Analytics</h2>
+                
+                <div class="analytics-controls">
+                    <select id="analyticsTimeRange">
+                        <option value="24">Last 24 Hours</option>
+                        <option value="48">Last 48 Hours</option>
+                        <option value="168">Last Week</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="loadAnalytics()">
+                        <i class="fas fa-chart-bar"></i> Generate Report
+                    </button>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="chart-card full-width">
+                        <h3>Multi-Sensor Correlation Analysis</h3>
+                        <canvas id="correlationChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3>Failure Probability Distribution</h3>
+                        <canvas id="probabilityChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Maintenance Schedule</h3>
+                        <div id="maintenanceSchedule" class="schedule-list">
+                            <!-- Schedule items will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Section -->
+            <div id="alerts" class="content-section">
+                <h2>Alerts & Notifications</h2>
+                
+                <div class="alerts-container">
+                    <div class="alerts-filter">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="critical">Critical</button>
+                        <button class="filter-btn" data-filter="warning">Warning</button>
+                        <button class="filter-btn" data-filter="info">Info</button>
+                    </div>
+
+                    <div id="alertsList" class="alerts-list">
+                        <!-- Alerts will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Maintenance Section -->
+            <div id="maintenance" class="content-section">
+                <h2>Maintenance Recommendations</h2>
+                
+                <div class="recommendations-container">
+                    <div id="recommendationsList" class="recommendations-list">
+                        <!-- Recommendations will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p>Loading data...</p>
+    </div>
+
+    <!-- Scripts -->
+  <script src="js/config.js?v=20260303"></script>
+<script src="js/api.js?v=20260303"></script>
+<script src="js/charts.js?v=20260303"></script>
+<script src="js/dashboard.js?v=20260303"></script>
+<script src="js/main.js?v=20260303"></script>
+</body>
+</html>
+

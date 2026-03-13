@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BPP Analysis - Industry 4.0 Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/industry40.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-flask"></i>
+                <h1>BPP Data Analysis</h1>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Analysis Status</span>
+                    <span class="stat-value" id="analysisStatus">Ready</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Files Processed</span>
+                    <span class="stat-value" id="filesProcessed">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-main">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-dashboard"></i>
+                    <span>Overview</span>
+                </a>
+                <a href="digital-twin.html" class="nav-item">
+                    <i class="fas fa-cube"></i>
+                    <span>Digital Twin</span>
+                </a>
+                <a href="risk-heatmap.html" class="nav-item">
+                    <i class="fas fa-fire"></i>
+                    <span>Risk Heatmap</span>
+                </a>
+                <a href="cost-dashboard.html" class="nav-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>Cost Analysis</span>
+                </a>
+                <a href="bpp-analysis.html" class="nav-item active">
+                    <i class="fas fa-flask"></i>
+                    <span>BPP Analysis</span>
+                </a>
+                <a href="index.html#equipment" class="nav-item">
+                    <i class="fas fa-cogs"></i>
+                    <span>Equipment</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Content Area -->
+        <section class="dashboard-content">
+            <!-- Section Header -->
+            <div class="section-header">
+                <h2><i class="fas fa-upload"></i> Upload & Analyze Data</h2>
+            </div>
+
+            <!-- File Upload Section -->
+            <div class="bpp-upload-section">
+                <div class="upload-container">
+                    <h3><i class="fas fa-file-csv"></i> Upload BPP Data File</h3>
+                    
+                    <div class="upload-zone" id="uploadZone">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <h4>Drag & drop your CSV file here</h4>
+                        <p>or click to select</p>
+                        <input type="file" id="fileInput" accept=".csv" style="display: none;">
+                    </div>
+
+                    <div class="upload-options">
+                        <label class="checkbox-option">
+                            <input type="checkbox" id="cleanTimestamps" checked>
+                            <span>Clean Timestamps</span>
+                        </label>
+                        <label class="checkbox-option">
+                            <input type="checkbox" id="applyFlowCleaning" checked>
+                            <span>Apply Flow Cleaning</span>
+                        </label>
+                    </div>
+
+                    <div id="uploadProgress" class="upload-progress" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <span id="progressText">Uploading...</span>
+                    </div>
+
+                    <button id="analyzeBtn" class="btn btn-primary" style="margin-top: 1rem;display:none;">
+                        <i class="fas fa-play"></i> Analyze Data
+                    </button>
+
+                    <div id="uploadError" class="error-message" style="display: none;"></div>
+                    <div id="uploadSuccess" class="success-message" style="display: none;"></div>
+                </div>
+
+                <!-- File Info -->
+                <div id="fileInfo" class="file-info-card" style="display: none;">
+                    <h4><i class="fas fa-info-circle"></i> File Information</h4>
+                    <div class="file-stats">
+                        <div class="stat-row">
+                            <span>File Name:</span>
+                            <span id="fileName">-</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>File Size:</span>
+                            <span id="fileSize">-</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Rows:</span>
+                            <span id="rowCount">-</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Columns:</span>
+                            <span id="colCount">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Results -->
+            <div id="analysisResults" class="analysis-results" style="display: none;">
+                <!-- Results Summary -->
+                <div class="results-summary">
+                    <h3><i class="fas fa-chart-bar"></i> Analysis Summary</h3>
+                    <div class="summary-metrics">
+                        <div class="metric-card">
+                            <span class="metric-label">Data Quality</span>
+                            <span class="metric-value" id="dataQuality">-</span>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" id="qualityBar"></div>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Missing Values</span>
+                            <span class="metric-value" id="missingValues">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Anomalies Detected</span>
+                            <span class="metric-value" id="anomalyCount">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Model Accuracy</span>
+                            <span class="metric-value" id="modelAccuracy">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Temperature Analysis -->
+                <div class="analysis-section">
+                    <h3><i class="fas fa-thermometer-half"></i> CO Gas Outlet Temperature Analysis</h3>
+                    
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h4>Temperature Distribution</h4>
+                            <div id="tempDistribution" style="width: 100%; height: 300px;"></div>
+                        </div>
+
+                        <div class="analysis-card">
+                            <h4>Prediction Accuracy</h4>
+                            <div id="accuracyChart" style="width: 100%; height: 300px;"></div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-metrics">
+                        <div class="metric-row">
+                            <span class="metric-label">Mean Temperature:</span>
+                            <span class="metric-value" id="meanTemp">-</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Std Dev:</span>
+                            <span class="metric-value" id="stdTemp">-</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Target Range:</span>
+                            <span class="metric-value" id="targetRange">-</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Out of Range:</span>
+                            <span class="metric-value warning" id="outOfRange">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Importance -->
+                <div class="analysis-section">
+                    <h3><i class="fas fa-star"></i> Feature Importance (Top 10)</h3>
+                    <div id="featureImportance" style="width: 100%; height: 400px;"></div>
+                </div>
+
+                <!-- Correlation Heatmap -->
+                <div class="analysis-section">
+                    <h3><i class="fas fa-fire"></i> Feature Correlations</h3>
+                    <div id="correlationHeatmap" style="width: 100%; height: 500px;"></div>
+                </div>
+
+                <!-- Anomalies -->
+                <div class="analysis-section">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Detected Anomalies</h3>
+                    <div id="anomaliesList" class="anomalies-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Model Predictions -->
+                <div class="analysis-section">
+                    <h3><i class="fas fa-brain"></i> Model Predictions</h3>
+                    <div id="predictions" class="predictions-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Export Options -->
+                <div class="export-section">
+                    <h3><i class="fas fa-download"></i> Export Results</h3>
+                    <div class="export-buttons">
+                        <button id="exportCSVBtn" class="btn btn-secondary">
+                            <i class="fas fa-file-csv"></i> Export as CSV
+                        </button>
+                        <button id="exportPDFBtn" class="btn btn-secondary">
+                            <i class="fas fa-file-pdf"></i> Export as PDF
+                        </button>
+                        <button id="exportJSONBtn" class="btn btn-secondary">
+                            <i class="fas fa-file-code"></i> Export as JSON
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state" style="display: none;">
+                <div class="spinner"></div>
+                <h3>Analyzing your data...</h3>
+                <p id="loadingMessage">Processing file and running analysis</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/industry40-api.js"></script>
+    <script src="js/bpp-analysis.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const bppAnalysis = new BPPAnalysis();
+            bppAnalysis.init();
+        });
+    </script>
+</body>
+</html>

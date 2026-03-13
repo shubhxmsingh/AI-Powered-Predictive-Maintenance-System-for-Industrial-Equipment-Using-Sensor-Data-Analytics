@@ -1,0 +1,40 @@
+# AI-Powered Predictive Maintenance System
+# Backend Python Dependencies
+
+# Web Framework
+Flask==2.3.0
+Flask-CORS==4.0.0
+
+# Machine Learning
+scikit-learn==1.8.0
+numpy==2.4.2
+pandas==2.3.3
+
+# Model Persistence
+joblib==1.3.0
+
+# HTTP Requests (for simulator)
+requests==2.31.0
+
+# Data Validation
+python-dateutil==2.8.2
+
+# Streamlit Analytics App
+streamlit==1.40.1
+plotly==5.24.1
+matplotlib==3.10.8
+seaborn==0.13.2
+openpyxl==3.1.5
+shap==0.50.0
+
+# Optional: Deep Learning (if implementing LSTM)
+# tensorflow==2.13.0
+# keras==2.13.1
+
+# Optional: Advanced visualization
+# matplotlib==3.7.1
+# seaborn==0.12.2
+
+# Development Tools
+pytest==7.4.0
+pytest-flask==1.2.0
